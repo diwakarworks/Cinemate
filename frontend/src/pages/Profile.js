@@ -1,243 +1,285 @@
-import React, { useEffect, useState } from 'react';
-import Favorites from '../components/Favorites';
-import axios from 'axios';
-import { FiLogOut } from 'react-icons/fi';
-import { useNavigate, useParams, Link } from 'react-router-dom';
-import { BiArrowBack } from 'react-icons/bi';
-import { FaStar, FaRegStar, FaStarHalfAlt } from 'react-icons/fa';
+import React, { useEffect, useState } from "react";
+import Favorites from "../components/Favorites";
+import axios from "axios";
+import { FiLogOut } from "react-icons/fi";
+import { useNavigate, useParams, Link } from "react-router-dom";
+import { BiArrowBack } from "react-icons/bi";
+import { FaStar, FaRegStar, FaStarHalfAlt } from "react-icons/fa";
 
-const API_URL = 'https://cinemate-6k9l.onrender.com';
+const API_URL = "https://cinemate-6k9l.onrender.com";
 
-const Profile = ({ }) => {
-    const { userId } = useParams();
-    const [movie, setMovie] = useState();
-    const [badges, setBadges] = useState([]);
-    const [user, setUser] = useState(null);
-    const [recentEntries, setRecentEntries] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-    const navigate = useNavigate();
+const Profile = ({}) => {
+  const { userId } = useParams();
+  const [movie, setMovie] = useState();
+  const [badges, setBadges] = useState([]);
+  const [user, setUser] = useState(null);
+  const [recentEntries, setRecentEntries] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [stats, setStats] = useState({ total: 0, thisYear: 0 });
+  const navigate = useNavigate();
 
+  useEffect(() => {
+    const fetchProfile = async () => {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        setError("No authorization token found");
+        setLoading(false);
+        return;
+      }
 
+      try {
+        const response = await axios.get(`${API_URL}/api/auth/profile`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        setUser(response.data);
+        setLoading(false);
+      } catch (error) {
+        setError(
+          error.response
+            ? error.response.data.message
+            : "Error fetching profile",
+        );
+        setLoading(false);
+      }
+    };
 
+    fetchProfile();
+  }, []);
 
-    useEffect(() => {
-        const fetchProfile = async () => {
-            const token = localStorage.getItem('token');
-            if (!token) {
-                setError('No authorization token found');
-                setLoading(false);
-                return;
-            }
+  useEffect(() => {
+    const fetchDiaryMovies = async () => {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        console.error("No authorization token found");
+        return;
+      }
 
-            try {
-                const response = await axios.get(`${API_URL}/api/auth/profile`, {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                    },
-                });
-                setUser(response.data);
-                setLoading(false);
-            } catch (error) {
-                setError(error.response ? error.response.data.message : 'Error fetching profile');
-                setLoading(false);
-            }
-        };
+      try {
+        const response = await axios.get(
+          `${API_URL}/api/diary/${userId}/entries`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        );
 
-        fetchProfile();
-    }, []);
+        console.log(response.data);
 
-    useEffect(() => {
-        const fetchDiaryMovies = async () => {
-            const token = localStorage.getItem('token');
-            if (!token) {
-                console.error('No authorization token found');
-                return;
-            }
+        const entries = response.data.entries;
 
-            try {
-                // const userId = "6729bdee4d96b9e3cf88229b"
-                const response = await axios.get(`${API_URL}/api/diary/${userId}/entries`, {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                    },
-                });
+        if (Array.isArray(entries)) {
+          const currentYear = new Date().getFullYear();
 
-                console.log(response.data);
+          setStats({
+            total: response.data.total ?? entries.length,
+            thisYear: entries.filter(
+              (e) => new Date(e.watchedDate).getFullYear() === currentYear,
+            ).length,
+          });
 
+          const sortedEntries = entries.sort(
+            (a, b) => new Date(b.watchedDate) - new Date(a.watchedDate),
+          );
 
+          if (sortedEntries.length > 0) {
+            setRecentEntries(sortedEntries.slice(0, 4));
+          } else {
+            setRecentEntries([]);
+            console.log("No entries available");
+          }
+        } else {
+          console.error("Response data is not an array:", response.data);
+        }
+      } catch (error) {
+        console.error("Error fetching recent diary entries:", error);
+      }
+    };
 
-                const entries = response.data.entries;
+    fetchDiaryMovies();
+  }, [userId]);
 
+  useEffect(() => {
+    const calculateBadges = () => {
+      if (user && user.stats) {
+        const userStats = user.stats;
+        const newBadges = [];
 
+        if (userStats.totalMoviesWatched > 40) newBadges.push("Screen Savant");
+        if (
+          userStats.favoriteGenres &&
+          userStats.favoriteGenres["Action"] > 5
+        ) {
+          newBadges.push("Action Aficionado");
+        }
+        if (userStats.favoriteGenres && userStats.favoriteGenres["Drama"] > 8) {
+          newBadges.push("Drama Connoisseur");
+        }
+        if (
+          userStats.favoriteGenres &&
+          userStats.favoriteGenres["Comedy"] > 7
+        ) {
+          newBadges.push("Comedy Champion");
+        }
+        if (
+          userStats.favoriteGenres &&
+          userStats.favoriteGenres["Thriller"] > 5
+        ) {
+          newBadges.push("Thriller Seeker");
+        }
+        if (
+          userStats.favoriteGenres &&
+          userStats.favoriteGenres["Mystery"] > 3
+        ) {
+          newBadges.push("Mystery Maven");
+        }
 
-                if (Array.isArray(entries)) {
+        setBadges(newBadges);
+      }
+    };
 
-                    const sortedEntries = entries.sort((a, b) => new Date(b.watchedDate) - new Date(a.watchedDate));
+    calculateBadges();
+  }, [user]);
 
+  if (loading) return <p>Loading user profile...</p>;
+  if (error) return <p className="text-red-500">{error}</p>;
+  if (!user) return <p>User profile not found.</p>;
 
-                    if (sortedEntries.length > 0) {
-                        setRecentEntries(sortedEntries.slice(0, 4));
-                    } else {
-                        setRecentEntries([]);
-                        console.log('No entries available');
-                    }
-                } else {
-                    console.error('Response data is not an array:', response.data);
-                }
-            } catch (error) {
-                console.error('Error fetching recent diary entries:', error);
-            }
-        };
+  const handleSignOut = () => {
+    localStorage.removeItem("token");
+    navigate("/login");
+  };
 
-        fetchDiaryMovies();
-    }, [userId]);
+  const handleHome = () => {
+    navigate("/");
+  };
 
-    useEffect(() => {
-        const calculateBadges = () => {
-            if (user && user.stats) {
-                const userStats = user.stats;
-                const newBadges = [];
+  const getStarRating = (rating) => {
+    const fullStars = Math.floor(rating);
+    const halfStars = rating % 1 >= 0.5 ? 1 : 0;
+    const emptyStars = 5 - fullStars - halfStars;
 
-                if (userStats.totalMoviesWatched > 40) newBadges.push('Screen Savant');
-                if (userStats.favoriteGenres && userStats.favoriteGenres['Action'] > 5) {
-                    newBadges.push('Action Aficionado');
-                }
-                if (userStats.favoriteGenres && userStats.favoriteGenres['Drama'] > 8) {
-                    newBadges.push('Drama Connoisseur');
-                }
-                if (userStats.favoriteGenres && userStats.favoriteGenres['Comedy'] > 7) {
-                    newBadges.push('Comedy Champion');
-                }
-                if (userStats.favoriteGenres && userStats.favoriteGenres['Thriller'] > 5) {
-                    newBadges.push('Thriller Seeker');
-                }
-                if (userStats.favoriteGenres && userStats.favoriteGenres['Mystery'] > 3) {
-                    newBadges.push('Mystery Maven');
-                }
+    const stars = [];
 
-                setBadges(newBadges);
-            }
-        };
-
-        calculateBadges();
-    }, [user]);
-
-    if (loading) return <p>Loading user profile...</p>;
-    if (error) return <p className="text-red-500">{error}</p>;
-    if (!user) return <p>User profile not found.</p>;
-
-    const handleSignOut = () => {
-        localStorage.removeItem('token');
-        navigate('/login');
+    for (let i = 0; i < fullStars; i++) {
+      stars.push(<FaStar key={`full-${i}`} />);
+    }
+    if (halfStars) {
+      stars.push(<FaStarHalfAlt key="half" />);
     }
 
-    const handleHome = () => {
-        navigate('/');
-    };
+    for (let i = 0; i < emptyStars; i++) {
+      stars.push(<FaRegStar key={`empty-${i}`} />);
+    }
 
+    return stars;
+  };
 
-    
+  return (
+    <div className="flex justify-center items-center min-h-screen bg-stone-900 py-8 px-4">
+      <div className="bg-stone-900 shadow-xl rounded-lg p-12 max-w-3xl w-full text-center space-y-8 transform transition-all duration-300">
+        <h2 className="text-3xl font-semibold absolute -mt-1 ml-28 text-white">
+          {user.username}
+        </h2>
+        <div className="flex items-left">
+          <BiArrowBack
+            className="-mt-9 w-10 h-10 cursor-pointer text-white hover:text-blue-500"
+            onClick={handleHome}
+          />
+        </div>
+        <hr className="border-gray-700 mt-10 mb-14" />
 
-    const getStarRating = (rating) => {
-        const fullStars = Math.floor(rating);
-        const halfStars = rating % 1 >= 0.5 ? 1 : 0;
-        const emptyStars = 5 - fullStars - halfStars;
+        <img
+          src={user.profilePic}
+          alt={`${user.username}'s Profile`}
+          className="w-40 h-40 rounded-full -mt-4 mx-auto border-2 border-gray-500 mb-6"
+        />
 
-        const stars = [];
-
-        for (let i = 0; i < fullStars; i++) {
-            stars.push(<FaStar key={`full-${i}`} />);
-        }
-        if (halfStars) {
-            stars.push(<FaStarHalfAlt key="half" />);
-        }
-
-        for (let i = 0; i < emptyStars; i++) {
-            stars.push(<FaRegStar key={`empty-${i}`} />);
-        }
-
-        return stars;
-    };
-
-    return (
-        <div className="flex justify-center items-center min-h-screen bg-stone-900 py-8 px-4">
-            <div className="bg-stone-900 shadow-xl rounded-lg p-12 max-w-3xl w-full text-center space-y-8 transform transition-all duration-300">
-                <h2 className="text-3xl font-semibold absolute -mt-1 ml-28 text-white">{user.username}</h2>
-                <div className="flex items-left">
-                    <BiArrowBack
-                        className="-mt-9 w-10 h-10 cursor-pointer text-white hover:text-blue-500"
-                        onClick={handleHome}
-                    />
-                </div>
-                <hr className="border-gray-700 mt-10 mb-14" />
-
-                <img
-                    src={user.profilePic}
-                    alt={`${user.username}'s Profile`}
-                    className="w-40 h-40 rounded-full -mt-4 mx-auto border-2 border-gray-500 mb-6"
-                />
-
-                <Favorites userId={userId} />
-
-                <hr className="border-gray-200 mb-2" />
-
-
-                <h3 className="mt-10 text-md text-left font-bold text-gray-400">RECENT ACTIVITY</h3>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
-                    {recentEntries && recentEntries.length > 0 ? (
-                        recentEntries.map((entry) => (
-                            <div key={entry._id} className=" p-4 rounded shadow-md">
-                                <Link
-                                    to={`/diary/${user.id}/entries/${entry._id}`}>
-                                    <img
-                                        src={entry.posterPath}
-                                        alt={entry.title}
-                                        className="rounded mb-4"
-                                    />
-                                </Link>
-
-                                <p className="text-gray-400 flex items-center space-x-1">{entry.rating ? getStarRating(entry.rating) : 'N/A'}</p>
-                            </div>
-                        ))
-                    ) : (
-                        <p>No recent activity yet.</p>
-                    )}
-                </div>
-
-
-                <ul>
-                    <li
-                        className="flex justify-between absolute mt-64 ml-72 items-center cursor-pointer"
-                        onClick={handleSignOut}
-                    >
-                        <div className="flex items-center">
-                            <FiLogOut className="mr-2" />
-                            <span className="text-gray-400">Sign Out</span>
-                        </div>
-                    </li>
-                </ul>
-                <hr className="border-gray-200 mb-2" />
-
-               
-
-                <h3 className="mt-10 text-md text-left text-gray-600">BADGES</h3>
-                <ul className="grid grid-cols-3 gap-6 mt-6 mx-auto max-w-md">
-                    {badges.map((badge) => (
-                        <li
-                            key={badge}
-                            className="bg-blue-500 hover:bg-blue-600 text-white text-md px-5 py-2 rounded-full text-center"
-                        >
-                            {badge}
-                        </li>
-                    ))}
-                </ul>
-               
-                
+        <div className="flex justify-center ml-6 items-center">
+          <Link
+            to={`/diary/${userId}/watched`}
+            className="px-6 text-center group"
+          >
+            <div className="text-3xl font-serif font-semibold text-white group-hover:text-blue-500 duration-300">
+              {stats.total}
             </div>
+            <div className="text-xs tracking-widest text-gray-400 uppercase group-hover:text-blue-500 duration-300">
+              Films
+            </div>
+          </Link>
+
+          <Link
+            to={`/diary/${userId}`}
+            className="px-6 text-center border-l border-gray-700 group"
+          >
+            <div className="text-3xl font-serif -ml-2 font-semibold text-white group-hover:text-blue-500 duration-300">
+              {stats.thisYear}
+            </div>
+            <div className="text-xs tracking-widest -ml-2 text-gray-400 uppercase group-hover:text-blue-500 duration-300">
+              This year
+            </div>
+          </Link>
         </div>
 
-    );
+        <Favorites userId={userId} />
+
+        <hr className="border-gray-200 mb-2" />
+
+        <h3 className="mt-10 text-md text-left font-bold text-gray-400">
+          RECENT ACTIVITY
+        </h3>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+          {recentEntries && recentEntries.length > 0 ? (
+            recentEntries.map((entry) => (
+              <div key={entry._id} className=" p-4 rounded shadow-md">
+                <Link to={`/diary/${user.id}/entries/${entry._id}`}>
+                  <img
+                    src={entry.posterPath}
+                    alt={entry.title}
+                    className="rounded mb-4"
+                  />
+                </Link>
+
+                <p className="text-gray-400 flex items-center space-x-1">
+                  {entry.rating ? getStarRating(entry.rating) : "N/A"}
+                </p>
+              </div>
+            ))
+          ) : (
+            <p>No recent activity yet.</p>
+          )}
+        </div>
+
+        <ul>
+          <li
+            className="flex justify-between absolute mt-64 ml-72 items-center cursor-pointer"
+            onClick={handleSignOut}
+          >
+            <div className="flex items-center">
+              <FiLogOut className="mr-2" />
+              <span className="text-gray-400">Sign Out</span>
+            </div>
+          </li>
+        </ul>
+        <hr className="border-gray-200 mb-2" />
+
+        <h3 className="mt-10 text-md text-left text-gray-600">BADGES</h3>
+        <ul className="grid grid-cols-3 gap-6 mt-6 mx-auto max-w-md">
+          {badges.map((badge) => (
+            <li
+              key={badge}
+              className="bg-blue-500 hover:bg-blue-600 text-white text-md px-5 py-2 rounded-full text-center"
+            >
+              {badge}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
 };
 
 export default Profile;
