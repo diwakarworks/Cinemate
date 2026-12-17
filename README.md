@@ -51,16 +51,4 @@ Cinemate is a full-stack movie discovery and tracking platform inspired by Lette
 
 4. Start the frontend and backend using the scripts defined in their respective `package.json` files.
 
-## Configuration
 
-Use the variable names already expected by the application when creating your local `.env` files. Keep API keys and database credentials private.
-
-## Notes
-
-- TMDB provides movie and TV metadata.
-- The diary assistant uses embeddings and vector retrieval to find relevant diary context before generating a response.
-- Never expose private API keys in source control.
-
-## Repository
-
-[https://github.com/diwakarworks/Cinemate](https://github.com/diwakarworks/Cinemate)
