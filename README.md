@@ -1,6 +1,6 @@
 # Cinemate
 
-Cinemate is a full-stack movie discovery and tracking platform inspired by Letterboxd. It helps users discover films and TV shows, maintain a personal watchlist, rate and review titles, and keep a movie diary. It also includes a conversational RAG feature that can answer questions using a user's diary entries.
+Cinemate is a full-stack movie discovery and tracking platform . It helps users discover films and TV shows, maintain a personal watchlist, rate and review titles, and keep a movie diary. It also includes a conversational RAG feature that can answer questions using a user's diary entries.
 
 ## Features
 
