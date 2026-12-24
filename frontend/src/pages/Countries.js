@@ -204,7 +204,7 @@ export default function BrowseByCountryLanguage() {
   }, [list, query]);
 
   const handleHome = () => {
-    navigate("/");
+    navigate(-1);
   };
 
 
