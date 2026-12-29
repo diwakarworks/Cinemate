@@ -14,6 +14,7 @@ const peopleRoutes = require('./routes/peopleRoutes');
 const naturalSearchRoutes = require('./routes/naturalSearchRoutes');
 const ragRoutes = require('./routes/ragRoutes');
 const normalChatRoutes = require("./routes/normalChatRoutes");
+const journalRoutes = require("./routes/journalRoutes");
  
 
 connectDB();
@@ -35,6 +36,7 @@ app.use('/api/people',peopleRoutes);
 app.use('/api/search/natural',naturalSearchRoutes);
 app.use('/api/rag', ragRoutes);
 app.use("/api/chat", normalChatRoutes);
+app.use("/api/journal", journalRoutes);
 
 const PORT = process.env.PORT || 5002;
 
