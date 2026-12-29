@@ -56,6 +56,8 @@ import Countries from './pages/Countries';
 import SeriesCountries from './pages/SeriesCountries';
 import Suggestions from './pages/Suggestions';
 import AINaturalSearch from './pages/AINaturalSearch';
+import JournalPage from './pages/JournalPage';
+import JournalArticle from './pages/JournalArticle';
 
 
 
@@ -125,7 +127,9 @@ const App = () => {
         <Route path="/series/countries" element={<SeriesCountries />} />
         <Route path="/:userId/suggestions" element={<Suggestions />} />
         <Route path="/ai/natural-search" element={<AINaturalSearch />} />
-
+        <Route path="/journal" element={<JournalPage />} />
+        <Route path="/journal/article" element={<JournalArticle />} />
+        
       </Routes>
     </div>
   );

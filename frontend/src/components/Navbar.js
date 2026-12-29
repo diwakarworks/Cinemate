@@ -245,7 +245,8 @@ const Navbar = () => {
     { label: "lists", to: `/${userId}/userlists` },
     { label: "Discover", to: "/ai/search" },
     { label: "sign in", to: "/login" },
-    {label: "ask", to:"/ai/natural-search"}
+    {label: "ask", to:"/ai/natural-search"},
+    {label: "journal", to:"/journal"}
   ];
 
   const dropdownLinks = [
