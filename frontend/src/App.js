@@ -58,6 +58,8 @@ import Suggestions from './pages/Suggestions';
 import AINaturalSearch from './pages/AINaturalSearch';
 import JournalPage from './pages/JournalPage';
 import JournalArticle from './pages/JournalArticle';
+import {AwardsPage, AwardDetailsPage} from './pages/AwardsPage';
+
 
 
 
@@ -129,6 +131,8 @@ const App = () => {
         <Route path="/ai/natural-search" element={<AINaturalSearch />} />
         <Route path="/journal" element={<JournalPage />} />
         <Route path="/journal/article" element={<JournalArticle />} />
+        <Route path="/awards" element={<AwardsPage />} />
+        <Route path="/awards/:awardId" element={<AwardDetailsPage />} />
         
       </Routes>
     </div>
