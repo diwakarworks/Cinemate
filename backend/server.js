@@ -15,6 +15,8 @@ const naturalSearchRoutes = require('./routes/naturalSearchRoutes');
 const ragRoutes = require('./routes/ragRoutes');
 const normalChatRoutes = require("./routes/normalChatRoutes");
 const journalRoutes = require("./routes/journalRoutes");
+const awardsRoutes = require("./routes/awardRoutes");
+
  
 
 connectDB();
@@ -37,7 +39,7 @@ app.use('/api/search/natural',naturalSearchRoutes);
 app.use('/api/rag', ragRoutes);
 app.use("/api/chat", normalChatRoutes);
 app.use("/api/journal", journalRoutes);
-
+app.use("/api/awards", awardsRoutes);
 const PORT = process.env.PORT || 5002;
 
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
